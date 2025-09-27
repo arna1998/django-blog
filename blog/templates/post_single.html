@@ -1,0 +1,115 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<section class="breadcrumbs">
+    <div class="container px-4 px-lg-5">
+        <div class="d-flex justify-content-between align-items-center">
+            <h2>Blog</h2>
+            <ol>
+                <li><a href="{% url 'home' %}">Home</a></li>
+                <li>{{ post.title }}</li>
+            </ol>
+        </div>
+    </div>
+</section><!-- End Breadcrumbs -->
+
+<!-- ==== Blog Single Section ==== -->
+<section id="blog" class="blog">
+    <div class="container" data-aos="fade-up">
+        <div class="row">
+            <div class="col-lg-8 entries">
+                <article class="entry-single">
+                    <div class="entry-img">
+                        <img src="{{ post.photo.url }}" alt="" class="img-fluid">
+                    </div>
+
+                    <h2 class="entry-title">
+                        <a href="{% url 'post_detail' post.pk %}">{{ post.title }}</a>
+                    </h2>
+
+                    <div class="entry-meta">
+                        <ul>
+                            <li class="d-flex align-items-center"><i class="bi bi-person"></i><a href="#">{{ post.author }}</a></li>
+                            <li class="d-flex align-items-center"><i class="bi bi-clock"></i><a href="#"><time datetime="{{ post.date }}">{{ post.date }}</time></a></li>
+                            <li class="d-flex align-items-center"><i class="bi bi-chat-dots"></i><a href="#">12 Comments</a></li>
+                        </ul>
+                    </div>
+
+                    <div class="entry-content">
+                        <p>{{ post.body }}</p>
+                    </div>
+
+                    {% if user.username == post.author.username %}
+                    <div class="entry-footer">
+                        <ul class="cats">
+                            <li><i class="bi bi-pen-fill"></i> <a href="{% url 'update' post.pk %}">Update</a></li>
+                            <li><i class="bi bi-x-circle-fill"></i> <a href="{% url 'delete' post.pk %}">Delete</a></li>
+                        </ul>
+                    </div>
+                    {% endif %}
+                </article>
+
+                <div class="blog-author d-flex align-items-center mt-4">
+                    <img src="{{ post.author.photo.url }}" class="rounded-circle float-left" alt="">
+                    <div class="ms-3">
+                        <h4>{{ post.author.get_full_name }}</h4>
+                        <div class="social-links">
+                            <a href="#"><i class="bi bi-twitter"></i></a>
+                            <a href="#"><i class="bi bi-facebook"></i></a>
+                            <a href="#"><i class="bi bi-instagram"></i></a>
+                        </div>
+                        <p>{{ post.author.about }}</p>
+                    </div>
+                </div>
+
+                <div class="blog-comments">
+
+                    {% if post.comment_set.count > 1 %}
+                        <h4 class="comments-count">{{ post.comment_set.count }} Comments</h4>
+                    {% else %}
+                        <h4 class="comments-count">{{ post.comment_set.count }} Comment</h4>
+                    {% endif %}
+
+                    {% for comment in post.comment_set.all %}
+                        <div id="comment-1" class="comment">
+                            <div class="d-flex">
+                                {% if comment.author.photo %}
+                                    <img src="{{ comment.author.photo.url }}" alt="">
+                                {% endif %}
+                                <div>
+                                   <h5>{{ comment.author }}</h5>
+                                   <time datetime="2025-06-01">{{ comment.date }}</time>
+                                   <p>{{ comment.body }}</p>
+                                </div>
+                            </div>
+                        </div>
+                    {% endfor %}
+
+                    {% if user.is_authenticated %}
+                    <div class="reply-form">
+                        <h4>{{ user.username }} Leave a Reply</h4>
+                        <p>Your email address will not be published. Required fields are marked *</p>
+                        <form action="" method="post">
+                            {% csrf_token %}
+                            {{ form.as_p }}
+                            <button type="submit" class="btn btn-primary">Post Comment</button>
+                        </form>   
+
+                    </div>  
+                    {% endif %}
+                    
+
+            <div class="col-lg-4">
+
+                {% block sidebar %}
+                   {% include 'sidebar.html' %}
+                {% endblock sidebar %}
+
+            </div>
+
+        </div>
+
+    </div>
+</section>
+{% endblock content %}

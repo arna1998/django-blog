@@ -1,0 +1,24 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<h2>نتایج جستجو</h2>
+
+<form method="get" action="{% url 'post_search' %}">
+    <input type="text" name="q" placeholder="جستجو..." value="{{ request.GET.q }}">
+    <button type="submit">جستجو</button>
+</form>
+
+<ul>
+    {% if posts %}
+        {% for post in posts %}
+            <li>
+                <h3>{{ post.title }}</h3>
+                <p>{{ post.content|truncatewords:20 }}</p>
+            </li>
+        {% endfor %}
+    {% else %}
+        <li>موردی یافت نشد.</li>
+    {% endif %}
+</ul>
+{% endblock %}
